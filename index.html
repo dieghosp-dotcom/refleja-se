@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Material de Consulta: SE + Gemini AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #2563EB;
+            --accent-orange: #F97316;
+            --success-green: #16A34A;
+            --error-red: #E11D48;
+            --bg-slate: #f8fafc;
+            --text-dark: #0f172a;
+            --gemini-purple: #8E75FF;
+        }
+
+        body {
+            background-color: #e2e8f0;
+            font-family: 'Lato', sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .page-header {
+            text-align: center;
+            max-width: 900px;
+        }
+
+        .page-header h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 3rem;
+            margin: 0;
+            color: var(--text-dark);
+            text-transform: uppercase;
+            border-bottom: 6px solid var(--primary-blue);
+            display: inline-block;
+        }
+
+        /* AI TOOLS SECTION */
+        .ai-tools-container {
+            width: 100%;
+            max-width: 1000px;
+            background: linear-gradient(135deg, #ffffff, #f3f0ff);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(142, 117, 255, 0.2);
+            border: 2px solid var(--gemini-purple);
+            margin-bottom: 20px;
+        }
+
+        .ai-title {
+            font-family: 'Poppins', sans-serif;
+            color: var(--gemini-purple);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .ai-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .ai-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            resize: none;
+            margin-bottom: 10px;
+        }
+
+        .btn-ai {
+            background: var(--gemini-purple);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-ai:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .ai-response {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f7ff;
+            border-radius: 8px;
+            border-left: 4px solid var(--gemini-purple);
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        /* CONTENEDOR DE PÁGINA (ESTILO FICHA) */
+        .ficha {
+            background: white;
+            width: 100%;
+            max-width: 1000px;
+            min-height: 800px;
+            border-radius: 8px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #cbd5e1;
+        }
+
+        .ficha::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 12px;
+        }
+
+        .refleja::before { background: var(--primary-blue); }
+        .impersonal::before { background: var(--accent-orange); }
+
+        .ficha-content {
+            padding: 50px;
+            flex-grow: 1;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            border-bottom: 2px dashed #e2e8f0;
+            padding-bottom: 20px;
+        }
+
+        .header-section h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.2rem;
+            margin: 0;
+        }
+
+        .tag {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        /* FÓRMULAS VISUALES */
+        .formula-container {
+            background: var(--bg-slate);
+            padding: 30px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            border: 2px solid #e2e8f0;
+        }
+
+        .part {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 3px solid;
+            background: white;
+        }
+
+        .part.se { color: var(--accent-orange); border-color: var(--accent-orange); }
+        .part.verbo { color: var(--primary-blue); border-color: var(--primary-blue); }
+        .part.sujeto { color: var(--success-green); border-color: var(--success-green); }
+
+        /* SECCIONES DE INFO */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .info-card {
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            height: 100%;
+        }
+
+        .info-card h3 {
+            margin-top: 0;
+            color: var(--primary-blue);
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .example-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .example-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 1.1rem;
+        }
+
+        .example-list b { color: var(--primary-blue); }
+
+        /* TABLAS COMPARATIVAS */
+        .table-box {
+            margin-top: 30px;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-box th {
+            background: #f1f5f9;
+            text-align: left;
+            padding: 15px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .table-box td {
+            padding: 15px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .check { color: var(--success-green); font-weight: bold; }
+        .xmark { color: var(--error-red); font-weight: bold; }
+
+        .alert-box {
+            background: #fff1f2;
+            border-left: 6px solid var(--error-red);
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 4px;
+        }
+
+        .alert-box h4 { margin: 0; color: var(--error-red); text-transform: uppercase; }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="page-header">
+        <h1>Material de Consulta</h1>
+        <p style="font-size: 1.2rem; color: #64748b; margin-top: 10px;">Estructuras con la partícula "SE"</p>
+    </div>
+
+    <!-- AI TOOLS INTERFACE -->
+    <div class="ai-tools-container">
+        <h2 class="ai-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Asistente Gramatical ✨</h2>
+        <div class="ai-grid">
+            <div class="ai-card">
+                <h3>Analizador de Frases ✨</h3>
+                <p style="font-size: 0.85rem; color: #666; margin-bottom: 10px;">Escribe una frase para analizar su estructura.</p>
+                <textarea id="analyzeInput" placeholder="Ej: Se buscan traductores..." rows="2"></textarea>
+                <button class="btn-ai" onclick="analyzeSentence()">
+                    <span class="loading-spinner" id="analyzeSpinner"></span>
+                    Analizar Frase ✨
+                </button>
+                <div id="analyzeOutput" class="ai-response"></div>
+            </div>
+            <div class="ai-card">
+                <h3>Generador de Retos ✨</h3>
+                <p style="font-size: 0.85rem; color: #666; margin-bottom: 10px;">Obtén ejercicios para practicar ahora mismo.</p>
+                <button class="btn-ai" onclick="generateExercise()">
+                    <span class="loading-spinner" id="exerciseSpinner"></span>
+                    Crear Ejercicio ✨
+                </button>
+                <div id="exerciseOutput" class="ai-response"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PÁGINA 1: PASIVA REFLEJA -->
+    <div class="ficha refleja" id="p1">
+        <div class="ficha-content">
+            <div class="header-section">
+                <h2 style="color: var(--primary-blue);">1. Pasiva Refleja</h2>
+                <span class="tag" style="background: #dbeafe; color: var(--primary-blue);">Con Sujeto Paciente</span>
+            </div>
+
+            <p style="font-size: 1.2rem; margin-bottom: 30px;">
+                Se usa para resaltar que un **objeto o cosa** recibe una acción, sin mencionar quién la realiza.
+            </p>
+
+            <div class="formula-container">
+                <div class="part se">SE</div>
+                <span>+</span>
+                <div class="part verbo">VERBO (3ª P.)</div>
+                <span>+</span>
+                <div class="part sujeto">SUJETO (Cosa)</div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3><i class="fa-solid fa-sync"></i> La Regla de Oro</h3>
+                    <p>El verbo <b>siempre</b> debe concordar en número con el sujeto. Si el objeto es plural, el verbo es plural.</p>
+                    <div style="margin-top: 15px; background: #f0fdf4; padding: 10px; border-radius: 8px;">
+                        <p><i class="fa-solid fa-circle-check" style="color: var(--success-green);"></i> Se vend<b>e</b> la cas<b>a</b>.</p>
+                        <p><i class="fa-solid fa-circle-check" style="color: var(--success-green);"></i> Se vend<b>en</b> las cas<b>as</b>.</p>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fa-solid fa-list-check"></i> Ejemplos Reales</h3>
+                    <ul class="example-list">
+                        <li><b>Se alquila</b> habitación céntrica.</li>
+                        <li><b>Se firmaron</b> los acuerdos de paz.</li>
+                        <li><b>Se han cancelado</b> los vuelos por lluvia.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="alert-box">
+                <h4><i class="fa-solid fa-triangle-exclamation"></i> Error Crítico</h4>
+                <p>No confundas el objeto con un complemento. Si no lleva "A" y es plural, <b>obliga</b> al verbo a ir en plural. <br>
+                <i>Incorrecto: <s>Se busca empleados</s> &nbsp; | &nbsp; Correcto: <b>Se buscan empleados</b>.</i></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- PÁGINA 2: IMPERSONAL -->
+    <div class="ficha impersonal" id="p2">
+        <div class="ficha-content">
+            <div class="header-section">
+                <h2 style="color: var(--accent-orange);">2. Oración Impersonal</h2>
+                <span class="tag" style="background: #ffedd5; color: var(--accent-orange);">Sin Sujeto</span>
+            </div>
+
+            <p style="font-size: 1.2rem; margin-bottom: 30px;">
+                Se usa cuando el sujeto no existe, es desconocido o se habla de forma general y abstracta.
+            </p>
+
+            <div class="formula-container">
+                <div class="part se">SE</div>
+                <span>+</span>
+                <div class="part verbo" style="border-color: var(--accent-orange); color: var(--accent-orange);">VERBO (3ª SING.)</div>
+                <span>+</span>
+                <div class="part" style="background: #f1f5f9; border-color: #cbd5e1; color: #64748b;">COMPLEMENTO</div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3><i class="fa-solid fa-lock"></i> La Regla de Oro</h3>
+                    <p>El verbo es <b>invariable</b>. Nunca va en plural. Se queda congelado en 3ª persona del singular.</p>
+                    <div style="margin-top: 15px; background: #fff7ed; padding: 10px; border-radius: 8px;">
+                        <p><i class="fa-solid fa-user-group"></i> <b>Con "A":</b> Se busc<b>a a</b> los culpables.</p>
+                        <p><i class="fa-solid fa-location-dot"></i> <b>Lugar:</b> Se viv<b>e</b> bien aquí.</p>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fa-solid fa-lightbulb"></i> ¿Cuándo ocurre?</h3>
+                    <ul class="example-list">
+                        <li>Con verbos intransitivos (vivir, comer, hablar).</li>
+                        <li>Cuando nos referimos a personas específicas (con "A").</li>
+                        <li>En proverbios o normas: <i>"No se fuma".</i></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="table-container" style="margin-top: 40px;">
+                <h3 style="font-family: 'Poppins';">Diferencia Visual Rápida</h3>
+                <table class="table-box">
+                    <thead>
+                        <tr>
+                            <th>Prueba</th>
+                            <th>Pasiva Refleja</th>
+                            <th>Impersonal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>¿Admite Plural?</b></td>
+                            <td class="check">SÍ (con el objeto)</td>
+                            <td class="xmark">NO (siempre singular)</td>
+                        </tr>
+                        <tr>
+                            <td><b>¿Usa "A" con personas?</b></td>
+                            <td class="xmark">NO</td>
+                            <td class="check">SÍ (obligatorio)</td>
+                        </tr>
+                        <tr>
+                            <td><b>¿Es transformable?</b></td>
+                            <td>"Las casas son vendidas" <span class="check">OK</span></td>
+                            <td>"A los niños son buscados" <span class="xmark">ERROR</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center; color: #64748b; margin-bottom: 40px;">
+        <p>Material de Consulta Gramatical • 2024</p>
+    </div>
+
+    <script>
+        const apiKey = ""; // Empty string for environment handling
+
+        async function callGemini(prompt, systemInstruction) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] }
+            };
+
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!response.ok) throw new Error('API Error');
+                    
+                    const result = await response.json();
+                    return result.candidates?.[0]?.content?.parts?.[0]?.text || "No se obtuvo respuesta.";
+                } catch (error) {
+                    const delay = Math.pow(2, i) * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+            return "Error: No se pudo conectar con el asistente gramatical tras varios intentos.";
+        }
+
+        async function analyzeSentence() {
+            const input = document.getElementById('analyzeInput').value;
+            const output = document.getElementById('analyzeOutput');
+            const spinner = document.getElementById('analyzeSpinner');
+            
+            if (!input.trim()) return;
+
+            output.style.display = 'none';
+            spinner.style.display = 'inline-block';
+
+            const systemPrompt = "Eres un experto lingüista español especializado en sintaxis. Analiza si la frase del usuario es Pasiva Refleja o Impersonal con 'SE'. Explica la concordancia, el tipo de objeto y si es correcta o incorrecta. Sé breve y didáctico.";
+            
+            const response = await callGemini(`Analiza esta frase: "${input}"`, systemPrompt);
+            
+            spinner.style.display = 'none';
+            output.innerHTML = response.replace(/\n/g, '<br>');
+            output.style.display = 'block';
+        }
+
+        async function generateExercise() {
+            const output = document.getElementById('exerciseOutput');
+            const spinner = document.getElementById('exerciseSpinner');
+            
+            output.style.display = 'none';
+            spinner.style.display = 'inline-block';
+
+            const systemPrompt = "Eres un profesor de español. Genera 3 frases cortas: una para que el alumno decida si es pasiva refleja o impersonal, otra para corregir un error de concordancia común, y un reto creativo. No des las soluciones inmediatamente, sepáralas con una línea.";
+            
+            const response = await callGemini("Genera 3 ejercicios de práctica sobre pasiva refleja e impersonal.", systemPrompt);
+            
+            spinner.style.display = 'none';
+            output.innerHTML = response.replace(/\n/g, '<br>');
+            output.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
